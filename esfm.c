@@ -1199,7 +1199,12 @@ ESFM_envelope_wavegen(uint3 waveform, int16 phase, uint10 envelope)
 	out = exprom_shifted[level];
 	if (lookup & 0x8000)
 	{
-		out = -out;
+		// Hardware uses one's-complement negation of the truncated
+		// magnitude here (zero remains zero).
+		if (out != 0)
+		{
+			out = -out - 1;
+		}
 	}
 	return out;
 }
@@ -1964,7 +1969,10 @@ ESFM_process_feedback(esfm_chip *chip)
 	o_ = exprom_shifted[level_]; \
 	if (lookup_ & 0x8000) \
 	{ \
-		o_ = -o_; \
+		if (o_ != 0) \
+		{ \
+			o_ = -o_ - 1; \
+		} \
 	} \
 	out##k = o_; \
 	pa##k += off##k; \
